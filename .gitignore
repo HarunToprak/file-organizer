@@ -1,0 +1,7 @@
+build/
+out/
+.cache/
+*.exe
+*.obj
+*.pdb
+.vs/
