@@ -1,8 +1,22 @@
+#include <algorithm>
 #include <iostream>
 #include <filesystem>
 #include <string>
+#include <unordered_map>
 
 namespace fs = std::filesystem;
+
+std::string getCategory(const std::string &ext) {
+    static const std::unordered_map<std::string, std::string> table = {
+        {".jpg", "Images"}, {".jpeg", "Images"}, {".png", "Images"}, {".gif", "Images"}, {".bmp", "Images"},
+        {".mp3", "Audio"}, {".wav", "Audio"}, {".flac", "Audio"},
+        {".mp4", "Videos"}, {".mkv", "Videos"}, {".avi", "Videos"},
+        {".zip", "Archives"}, {".rar", "Archives"}, {".7z", "Archives"},
+        {".pdf", "Documents"}, {".docx", "Documents"}, {".doc", "Documents"}, {".txt", "Documents"}, {".csv", "Documents"}, {".xlsx", "Documents"},
+    };
+    auto it = table.find(ext);
+    return it != table.end() ? it->second : "Others";
+}
 
 int main(int argc, char *argv[])
 {
@@ -34,7 +48,10 @@ int main(int argc, char *argv[])
     {
         if (entry.is_regular_file())
         {
-            std::cout << entry.path().filename().string() << "\n";
+            std::string ext = entry.path().extension().string();
+            std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+            std::string category = getCategory(ext);
+            std::cout << entry.path().filename().string() << " -> " << category << "\n";
             count++;
         }
     }
